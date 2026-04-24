@@ -19,6 +19,7 @@ LINKEDIN_COOKIE_LI_AT: str = os.getenv("LINKEDIN_COOKIE_LI_AT", "")
 GEMINI_API_KEY: str = os.getenv("GEMINI_API_KEY", "")
 PROXYCURL_API_KEY: str = os.getenv("PROXYCURL_API_KEY", "")
 GITHUB_TOKEN: str = os.getenv("GITHUB_TOKEN", "")
+APIFY_API_TOKEN: str = os.getenv("APIFY_API_TOKEN", "")
 
 # ── Scraping Behaviour ───────────────────────────────────────────────────
 REQUEST_DELAY_MIN: float = 2.0          # minimum seconds between requests

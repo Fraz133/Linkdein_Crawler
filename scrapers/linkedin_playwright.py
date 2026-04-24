@@ -311,21 +311,20 @@ async def _scrape_with_playwright(linkedin_url: str) -> LinkedInData:
     }
     
     async with async_playwright() as p:
-        # Launch with stealth settings
-        browser = await p.chromium.launch(
+        # Random viewport to avoid fingerprinting
+        width = random.randint(1280, 1920)
+        height = random.randint(800, 1080)
+        
+        # Use a persistent context to keep cache, cookies, and fingerprint consistent
+        # This makes the bot look like a regular returning user
+        context = await p.chromium.launch_persistent_context(
+            user_data_dir="./playwright_profile",
             headless=False,
             args=[
                 "--disable-blink-features=AutomationControlled",
                 "--no-sandbox",
                 "--disable-dev-shm-usage",
-            ]
-        )
-        
-        # Random viewport to avoid fingerprinting
-        width = random.randint(1280, 1920)
-        height = random.randint(800, 1080)
-        
-        context = await browser.new_context(
+            ],
             viewport={"width": width, "height": height},
             user_agent=(
                 "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
@@ -335,7 +334,7 @@ async def _scrape_with_playwright(linkedin_url: str) -> LinkedInData:
             locale="en-US",
         )
         
-        # Inject li_at session cookie
+        # Inject li_at session cookie if not already there
         await context.add_cookies([{
             "name": "li_at",
             "value": LINKEDIN_COOKIE_LI_AT,
@@ -363,10 +362,49 @@ async def _scrape_with_playwright(linkedin_url: str) -> LinkedInData:
             await page.goto(linkedin_url, wait_until="domcontentloaded", timeout=PAGE_LOAD_TIMEOUT)
             _human_delay(3, 5)
             
-            # Check for auth wall
+            # Check if LinkedIn kicked us to an auth wall or login page
             current_url = page.url
-            if "login" in current_url or "authwall" in current_url or "checkpoint" in current_url:
-                raise Exception("LinkedIn auth wall detected -- cookie may be expired")
+            if "login" in current_url or "authwall" in current_url or "checkpoint" in current_url or "signup" in current_url:
+                logger.warning("  Auth wall or login page detected! Proceeding with automated login...")
+                import os
+                email = os.getenv("LINKEDIN_EMAIL")
+                password = os.getenv("LINKEDIN_PASSWORD")
+                
+                if not email or not password or email == "your-burner@email.com":
+                    raise Exception("Real credentials not set in .env")
+                
+                # Make sure we are on a page with a login form
+                if "login" not in current_url:
+                    await page.goto("https://www.linkedin.com/login", wait_until="domcontentloaded", timeout=PAGE_LOAD_TIMEOUT)
+                    _human_delay(2, 4)
+                
+                # Fill login form
+                await page.fill("input#username", email)
+                _human_delay(1, 2)
+                await page.fill("input#password", password)
+                _human_delay(1, 2)
+                await page.click("button[type='submit']")
+                
+                # Wait for login to process
+                await page.wait_for_load_state("domcontentloaded")
+                _human_delay(4, 6)
+                
+                if "login" in page.url or "checkpoint" in page.url:
+                    error = await page.query_selector("#error-for-password, #error-for-username")
+                    if error:
+                        err_text = await error.inner_text()
+                        raise Exception(f"Login failed: {err_text}")
+                    logger.warning("  Might be stuck on Auth Wall / Captcha. Continuing anyway...")
+                else:
+                    logger.info("  Login successful! Saved to persistent session.")
+                
+                # Navigate back to the profile now that we are logged in
+                logger.info(f"  Navigating back to {linkedin_url}")
+                await page.goto(linkedin_url, wait_until="domcontentloaded", timeout=PAGE_LOAD_TIMEOUT)
+                _human_delay(3, 5)
+                
+                if "login" in page.url or "authwall" in page.url:
+                    raise Exception("LinkedIn auth wall detected even after login attempt.")
             
             # ══════════════════════════════════════════════════════════
             #  STEP 2: Scroll the entire page to load lazy content
@@ -454,7 +492,9 @@ async def _scrape_with_playwright(linkedin_url: str) -> LinkedInData:
             link_data = _extract_links_from_list(all_links)
             data["github_url"] = link_data["github_url"]
             data["twitter_url"] = link_data["twitter_url"]
-            data["websites"] = link_data["websites"][:10]
+            for w in link_data["websites"][:10]:
+                if w not in data["websites"]:
+                    data["websites"].append(w)
             
             logger.info(f"  Found {len(all_links)} links total. GitHub: {data['github_url']}, Twitter: {data['twitter_url']}")
             
@@ -568,7 +608,11 @@ async def _scrape_with_playwright(linkedin_url: str) -> LinkedInData:
                          "ad choices", "advertising", "sales solutions",
                          "small business", "safety center", "mobile",
                          "back", "search", "people also viewed",
-                         "people you may know",
+                         "people you may know", "about", "questions?",
+                         "visit our help center.", "manage your account and privacy",
+                         "go to your settings.", "recommendation transparency",
+                         "learn more about recommended content.",
+                         "corporation \u00a9"
                          }
                 
                 # Also skip the user's own name
@@ -577,6 +621,11 @@ async def _scrape_with_playwright(linkedin_url: str) -> LinkedInData:
                 
                 for line in skills_lines:
                     line_lower = line.lower()
+                    
+                    # Stop parsing completely if we hit the language selector at the bottom
+                    if "select language" in line_lower:
+                        break
+                        
                     if (3 < len(line) < 50 
                             and line_lower not in noise
                             and not line.startswith("http")
@@ -622,7 +671,7 @@ async def _scrape_with_playwright(linkedin_url: str) -> LinkedInData:
             logger.info(f"    Websites:   {data['websites']}")
         
         finally:
-            await browser.close()
+            await context.close()
     
     return LinkedInData(**data)
 

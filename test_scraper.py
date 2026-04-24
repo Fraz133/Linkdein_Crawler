@@ -24,7 +24,7 @@ from orchestrator import scrape_and_summarize
 
 def main():
     # Default test URL — replace with any public LinkedIn profile
-    default_url = "https://www.linkedin.com/in/williamhgates/"
+    default_url = "https://www.linkedin.com/in/tiangolo/"
     
     # Accept URL from command line
     if len(sys.argv) > 1:
@@ -50,14 +50,14 @@ def main():
     elapsed = time.time() - start_time
     
     # Pretty print the result
-    print("\n" + "="*60)
+    print("============================================================")
     print("  RESULTS")
-    print("="*60)
+    print("============================================================")
     
     result_json = result.model_dump()
-    print(json.dumps(result_json, indent=2, default=str, ensure_ascii=False))
+    print(json.dumps(result_json, indent=2, default=str, ensure_ascii=True))
     
-    print(f"\n[TIME] Total time: {elapsed:.1f}s")
+    print("\n[TIME] Total time: {:.1f}s".format(result_json.get("total_time_seconds", 0)))
     print(f"[STRATEGY] Strategy used: {result.scrape_strategy_used}")
     print(f"[ERRORS] Errors: {len(result.errors)}")
     if result.errors:

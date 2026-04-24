@@ -1,25 +1,23 @@
 {
-  "name": "Bill Gates",
-  "headline": "Chair, Gates Foundation and Founder, Breakthrough Energy",
-  "education": "Harvard University",
-  "experience": "Chair, Gates Foundation and Founder, Breakthrough Energy",
+  "name": "Mohsin Fawad",
+  "headline": "BSCS at ITU | AI/ML Developer | GenAI, RAG & Computer Vision | Ex-Packages Limited & AIbee",
+  "education": "Bachelor of Science in Computer Science, Computer Science — Information Technology University",
+  "experience": "AIBee; Packages Group",
   "skills": [
-    "CEO at Google",
-    "Chairman and CEO at Microsoft",
-    "Shradha Khapra",
-    "Jensen Huang",
-    "Founder and CEO, NVIDIA"
+    "Web Automation",
+    "Generative AI (GenAI)"
   ],
   "github_url": null,
   "github_repos": [],
   "github_bio": null,
   "github_languages": [],
   "extra_links": [],
-  "raw_about": null,
+  "raw_about": "I am a Computer Science student at Information Technology University (ITU) with a 3.30 CGPA and a deep focus on building scalable AI solutions. I specialize in bridging the gap between academic research and industrial application, particularly in the fields of Generative AI and Computer Vision.\n\nI have worked at AiBee, where I have architected Digital ID avatar pipelines and optimized Retrieval-Augmented Generation (RAG) systems. My previous experience at Packages Limited allowed me to deploy real-time safety monitoring systems and automate complex industrial data pipelines using Python and Selenium.\n\nTechnical Expertise: -- GenAI & NLP: RAG, LLM Fine-tuning (Unsloth), Prompt Engineering, and FAISS.      -- Computer Vision: MobileNetV2, OpenCV, and Real-time Inference. -- Software Engineering: Python (Advanced), Flask, C++, and SQL.\n\nI thrive in environments that challenge me to solve problems, whether it's Reproducing Deep Learning research or building automated middleware for business systems.",
   "summary": "Summary unavailable — API rate limit reached. Try again in a minute.",
-  "linkedin_url": "https://www.linkedin.com/in/williamhgates/",
-  "scrape_strategy_used": "playwright (Strategy 2)",
+  "linkedin_url": "https://www.linkedin.com/in/mohsin-fawad-525422305/",
+  "scrape_strategy_used": "apify (Strategy 3)",
   "errors": [
-    "linkedin-api (Strategy 1) failed: Exception: [Strategy 1] All 2 attempts failed. Last error: 'message'"
+    "linkedin-api (Strategy 1) failed: Exception: [Strategy 1] All 2 attempts failed. Last error: Exceeded 30 redirects.",
+    "playwright (Strategy 2) failed: Exception: [Strategy 2] All 2 attempts failed. Last error: Page.goto: net::ERR_TOO_MANY_REDIRECTS at https://www.linkedin.com/in/mohsin-fawad-525422305/\nCall log:\n  - navigating to \"https://www.linkedin.com/in/m"
   ]
 }

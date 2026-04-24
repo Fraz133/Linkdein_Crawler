@@ -41,7 +41,13 @@ def _try_strategy_2(linkedin_url: str) -> LinkedInData:
 
 
 def _try_strategy_3(linkedin_url: str) -> LinkedInData:
-    """Strategy 3: Proxycurl REST API (paid, reliable)."""
+    """Strategy 3: Apify managed scraper (free tier available)."""
+    from scrapers.linkedin_apify import scrape_linkedin_apify
+    return scrape_linkedin_apify(linkedin_url)
+
+
+def _try_strategy_4(linkedin_url: str) -> LinkedInData:
+    """Strategy 4: Proxycurl REST API (paid, reliable backup)."""
     from scrapers.linkedin_proxycurl import scrape_linkedin_proxycurl
     return scrape_linkedin_proxycurl(linkedin_url)
 
@@ -56,7 +62,8 @@ def scrape_linkedin_with_fallback(linkedin_url: str) -> tuple[LinkedInData, str,
     strategies = [
         ("linkedin-api (Strategy 1)", _try_strategy_1),
         ("playwright (Strategy 2)", _try_strategy_2),
-        ("proxycurl (Strategy 3)", _try_strategy_3),
+        ("apify (Strategy 3)", _try_strategy_3),
+        ("proxycurl (Strategy 4)", _try_strategy_4),
     ]
     
     errors = []
