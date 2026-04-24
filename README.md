@@ -15,6 +15,19 @@ APIFY_API_TOKEN=your_apify_token_here
 GEMINI_API_KEY=your_gemini_api_key_here
 ```
 
+### How to get the API Tokens:
+
+**1. Apify API Token (Free $5/month credits)**
+- Go to [Apify.com](https://apify.com/) and create a free account.
+- Once logged in, go to your **Settings** -> **Integrations**.
+- Under the "API" tab, you will see your "Personal API token". Copy this and paste it into your `.env` file.
+- The scraper uses the community `harvestapi/linkedin-profile-scraper` actor which is extremely cheap and works perfectly on the free tier.
+
+**2. Google Gemini API Key (Free Tier)**
+- Go to [Google AI Studio](https://aistudio.google.com/).
+- Click on "Get API Key" in the left sidebar and generate a new key.
+- Paste it into your `.env` file. We use the `gemini-2.5-flash` model which provides generous free quotas.
+
 ### 2. Calling the Scraper
 
 Import `scrape_and_summarize` from `orchestrator.py`. This function takes a LinkedIn URL and returns a comprehensive `LinkedInData` Pydantic model containing all extracted information.
