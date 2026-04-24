@@ -1,0 +1,25 @@
+{
+  "name": "Bill Gates",
+  "headline": "Chair, Gates Foundation and Founder, Breakthrough Energy",
+  "education": "Harvard University",
+  "experience": "Chair, Gates Foundation and Founder, Breakthrough Energy",
+  "skills": [
+    "CEO at Google",
+    "Chairman and CEO at Microsoft",
+    "Shradha Khapra",
+    "Jensen Huang",
+    "Founder and CEO, NVIDIA"
+  ],
+  "github_url": null,
+  "github_repos": [],
+  "github_bio": null,
+  "github_languages": [],
+  "extra_links": [],
+  "raw_about": null,
+  "summary": "Summary unavailable — API rate limit reached. Try again in a minute.",
+  "linkedin_url": "https://www.linkedin.com/in/williamhgates/",
+  "scrape_strategy_used": "playwright (Strategy 2)",
+  "errors": [
+    "linkedin-api (Strategy 1) failed: Exception: [Strategy 1] All 2 attempts failed. Last error: 'message'"
+  ]
+}

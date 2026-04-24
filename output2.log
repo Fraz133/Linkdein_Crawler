@@ -1,0 +1,94 @@
+14:28:03 │ INFO    │ ════════════════════════════════════════════════════════════
+14:28:03 │ INFO    │   PIPELINE START: https://www.linkedin.com/in/williamhgates/
+14:28:03 │ INFO    │ ════════════════════════════════════════════════════════════
+14:28:03 │ INFO    │ 
+📋 STEP 1/4: Scraping LinkedIn...
+14:28:03 │ INFO    │ ============================================================
+14:28:03 │ INFO    │   Trying: linkedin-api (Strategy 1)
+14:28:03 │ INFO    │ ============================================================
+14:28:03 │ INFO    │ [Strategy 1] Scraping profile: williamhgates
+14:28:03 │ INFO    │   Attempt 1/2 — authenticating...
+14:28:07 │ INFO    │   Fetching profile data...
+14:28:17 │ WARNING │   [Strategy 1] Attempt 1 failed: AttributeError: 'dict' object has no attribute 'extract_cookies'
+14:28:17 │ INFO    │   Retrying in 7.3s...
+14:28:24 │ INFO    │   Attempt 2/2 — authenticating...
+14:28:27 │ INFO    │   Fetching profile data...
+14:28:30 │ WARNING │   [Strategy 1] Attempt 2 failed: AttributeError: 'dict' object has no attribute 'extract_cookies'
+14:28:30 │ ERROR   │   ❌ linkedin-api (Strategy 1) failed: Exception: [Strategy 1] All 2 attempts failed. Last error: 'dict' object has no attribute 'extract_cookies'
+14:28:30 │ INFO    │ ============================================================
+14:28:30 │ INFO    │   Trying: playwright (Strategy 2)
+14:28:30 │ INFO    │ ============================================================
+14:28:30 │ INFO    │ [Strategy 2] Playwright scraping: https://www.linkedin.com/in/williamhgates/
+14:28:30 │ INFO    │   Attempt 1/2
+14:28:31 │ INFO    │   Navigating to https://www.linkedin.com/in/williamhgates/
+14:28:41 │ INFO    │   Saved debug screenshot (playwright_debug.png) and HTML (playwright_debug.html)
+14:28:55 │ INFO    │   DOM selectors failed. Attempting LLM extraction from page text...
+14:28:56 │ INFO    │ AFC is enabled with max remote calls: 10.
+14:28:58 │ INFO    │ HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent "HTTP/1.1 404 Not Found"
+14:28:58 │ WARNING │   [AI Fallback] Extraction failed: 404 NOT_FOUND. {'error': {'code': 404, 'message': 'models/gemini-1.5-flash is not found for API version v1beta, or is not supported for generateContent. Call ListModels to see the list of available models and their supported methods.', 'status': 'NOT_FOUND'}}
+14:29:05 │ WARNING │   Could not extract contact info: Page.wait_for_selector: Timeout 5000ms exceeded.
+Call log:
+  - waiting for locator("div.pv-profile-section__section-info, div.artdeco-modal__content") to be visible
+
+14:29:06 │ INFO    │   [Strategy 2] SUCCESS — scraped None
+14:29:06 │ WARNING │   ⚠️ playwright (Strategy 2) returned empty data (no name found)
+14:29:06 │ INFO    │ ============================================================
+14:29:06 │ INFO    │   Trying: proxycurl (Strategy 3)
+14:29:06 │ INFO    │ ============================================================
+14:29:06 │ ERROR   │   ❌ proxycurl (Strategy 3) failed: ValueError: PROXYCURL_API_KEY not set in .env. Get a free trial key at https://nubela.co/proxycurl
+14:29:06 │ ERROR   │   ❌ ALL LinkedIn strategies failed!
+14:29:06 │ INFO    │ 
+🐙 STEP 2/4: No GitHub URL found — skipping
+14:29:06 │ INFO    │ 
+🔗 STEP 3/4: Collecting extra social profiles...
+14:29:06 │ INFO    │   [Extras] Collected 0 social profiles
+14:29:06 │ INFO    │ 
+🤖 STEP 4/4: Generating AI summary with Gemini...
+14:29:06 │ INFO    │   ✅ Summary: No profile data available to summarize....
+14:29:06 │ INFO    │ 
+════════════════════════════════════════════════════════════
+14:29:06 │ INFO    │   PIPELINE COMPLETE
+14:29:06 │ INFO    │   Name:     None
+14:29:06 │ INFO    │   Strategy: none (all failed)
+14:29:06 │ INFO    │   Skills:   0
+14:29:06 │ INFO    │   GitHub:   ❌
+14:29:06 │ INFO    │   Extras:   0 links
+14:29:06 │ INFO    │   Errors:   3
+14:29:06 │ INFO    │ ════════════════════════════════════════════════════════════
+
+🔍 Scraping: https://www.linkedin.com/in/williamhgates/
+
+
+============================================================
+  RESULTS
+============================================================
+{
+  "name": null,
+  "headline": null,
+  "education": null,
+  "experience": null,
+  "skills": [],
+  "github_url": null,
+  "github_repos": [],
+  "github_bio": null,
+  "github_languages": [],
+  "extra_links": [],
+  "raw_about": null,
+  "summary": "No profile data available to summarize.",
+  "linkedin_url": "https://www.linkedin.com/in/williamhgates/",
+  "scrape_strategy_used": "none (all failed)",
+  "errors": [
+    "linkedin-api (Strategy 1) failed: Exception: [Strategy 1] All 2 attempts failed. Last error: 'dict' object has no attribute 'extract_cookies'",
+    "playwright (Strategy 2) returned empty data (no name found)",
+    "proxycurl (Strategy 3) failed: ValueError: PROXYCURL_API_KEY not set in .env. Get a free trial key at https://nubela.co/proxycurl"
+  ]
+}
+
+⏱️  Total time: 63.0s
+📝 Strategy used: none (all failed)
+⚠️  Errors: 3
+   1. linkedin-api (Strategy 1) failed: Exception: [Strategy 1] All 2 attempts failed. Last error: 'dict' object has no attribute 'extract_cookies'
+   2. playwright (Strategy 2) returned empty data (no name found)
+   3. proxycurl (Strategy 3) failed: ValueError: PROXYCURL_API_KEY not set in .env. Get a free trial key at https://nubela.co/proxycurl
+
+💾 Full output saved to: test_output.json
