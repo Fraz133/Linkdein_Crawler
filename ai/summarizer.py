@@ -61,35 +61,41 @@ def summarize_profile(profile_data: dict) -> str:
     # ── Prepare the prompt ───────────────────────────────────────
     user_prompt = f"Summarize this person's professional profile:\n\n{json.dumps(clean_data, indent=2, default=str)}"
     
-    # ── Call Gemini API ──────────────────────────────────────────
-    try:
-        client = genai.Client(api_key=GEMINI_API_KEY)
-        
-        response = client.models.generate_content(
-            model="gemini-1.5-flash-latest",
-            contents=user_prompt,
-            config={
-                "system_instruction": _SYSTEM_PROMPT,
-                "temperature": 0.3,       # low temp for factual output
-                "max_output_tokens": 200,  # keep it short
-            },
-        )
-        
-        summary = response.text.strip()
-        
-        if not summary:
-            return "Summary unavailable — empty response from AI."
-        
-        logger.info(f"  [AI] Generated summary ({len(summary)} chars)")
-        return summary
+    # ── Call Gemini API (with retry for rate limits) ──────────────
+    import time
+    client = genai.Client(api_key=GEMINI_API_KEY)
     
-    except Exception as e:
-        error_msg = str(e)
-        logger.error(f"  [AI] Gemini API error: {error_msg}")
+    for attempt in range(3):
+        try:
+            response = client.models.generate_content(
+                model="gemini-2.5-flash",
+                contents=user_prompt,
+                config={
+                    "system_instruction": _SYSTEM_PROMPT,
+                    "temperature": 0.3,       # low temp for factual output
+                },
+            )
+            
+            summary = response.text.strip()
+            
+            if not summary:
+                return "Summary unavailable — empty response from AI."
+            
+            logger.info(f"  [AI] Generated summary ({len(summary)} chars)")
+            return summary
         
-        if "quota" in error_msg.lower() or "rate" in error_msg.lower():
-            return "Summary unavailable — API rate limit reached. Try again in a minute."
-        if "api key" in error_msg.lower() or "401" in error_msg or "403" in error_msg:
-            return "Summary unavailable — invalid Gemini API key."
-        
-        return f"Summary unavailable — AI error: {error_msg[:100]}"
+        except Exception as e:
+            error_msg = str(e)
+            logger.error(f"  [AI] Gemini API error (attempt {attempt+1}/3): {error_msg[:150]}")
+            
+            if "quota" in error_msg.lower() or "rate" in error_msg.lower() or "429" in error_msg:
+                if attempt < 2:
+                    wait = 20 * (attempt + 1)
+                    logger.info(f"  [AI] Rate limited, retrying in {wait}s...")
+                    time.sleep(wait)
+                    continue
+                return "Summary unavailable — API rate limit reached. Try again in a minute."
+            if "api key" in error_msg.lower() or "401" in error_msg or "403" in error_msg:
+                return "Summary unavailable — invalid Gemini API key."
+            
+            return f"Summary unavailable — AI error: {error_msg[:100]}"

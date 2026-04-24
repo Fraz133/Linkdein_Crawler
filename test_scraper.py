@@ -54,7 +54,7 @@ def main():
     print("  RESULTS")
     print("============================================================")
     
-    result_json = result.model_dump()
+    result_json = result.model_dump(exclude={"errors"})
     print(json.dumps(result_json, indent=2, default=str, ensure_ascii=True))
     
     print("\n[TIME] Total time: {:.1f}s".format(result_json.get("total_time_seconds", 0)))

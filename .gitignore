@@ -17,3 +17,6 @@ Thumbs.db
 
 # Playwright
 playwright/.cache/
+
+# Test Outputs
+test_output.json

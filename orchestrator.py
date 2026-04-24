@@ -122,6 +122,22 @@ def scrape_and_summarize(linkedin_url: str) -> ProfileData:
     linkedin_data, strategy_used, linkedin_errors = scrape_linkedin_with_fallback(linkedin_url)
     all_errors.extend(linkedin_errors)
     
+    # ── Step 1.5: Extract URLs from raw_about if missing ─────────
+    if linkedin_data.raw_about:
+        import re
+        urls_in_about = re.findall(r'https?://[^\s,\)]+', linkedin_data.raw_about)
+        for url in urls_in_about:
+            url = url.rstrip('.')  # strip trailing periods
+            if 'github.com' in url.lower() and not linkedin_data.github_url:
+                linkedin_data.github_url = url
+                logger.info(f"  🔍 Found GitHub URL in about: {url}")
+            elif ('twitter.com' in url.lower() or 'x.com' in url.lower()) and not linkedin_data.twitter_url:
+                linkedin_data.twitter_url = url
+                logger.info(f"  🔍 Found Twitter URL in about: {url}")
+            elif url not in linkedin_data.websites:
+                linkedin_data.websites.append(url)
+                logger.info(f"  🔍 Found website in about: {url}")
+    
     # ── Step 2: Scrape GitHub (if found) ─────────────────────────
     github_data = GitHubData()
     if linkedin_data.github_url:
